@@ -6,12 +6,11 @@
 #include <bluetooth/hci_lib.h>
 #include <bluetooth/rfcomm.h>
 
-int client() {
+int client(const char* file_path) {
 
     inquiry_info *ii = NULL;
     char str_addr[19] = { 0 };
     char name[248] = { 0 };
-
     const int dev_id = hci_get_route(NULL);
     const int scan_sock = hci_open_dev(dev_id);
     int con_sock = socket(AF_BLUETOOTH, SOCK_STREAM, BTPROTO_RFCOMM);
@@ -31,25 +30,22 @@ int client() {
     } else {
         printf("%d device found\n", num_rsp);
     }
+    char** dev_list = malloc(sizeof(char*) * num_rsp);
     for (int i = 0; i < num_rsp; i++) {
         ba2str(&ii[i].bdaddr, str_addr);
         memset(name, 0, sizeof(name));
-        if (hci_read_remote_name(scan_sock, &ii[i].bdaddr, sizeof(name), name, 0) < 0)
+        if (hci_read_remote_name(scan_sock, &ii[i].bdaddr, sizeof(name), name, 0) < 0) {
             strcpy(name, "[unknown]");
-
-        printf("%s  %s\n", str_addr, name);
-        if (!strcmp(name, "bastien-Vostro-3591")) {
-            break;
         }
+        printf("%d - %s  %s\n", i, str_addr, name);
+        dev_list[i] = strdup(str_addr);
     }
-
 
     struct sockaddr_rc addr = { 0 };
     addr.rc_family = AF_BLUETOOTH;
     addr.rc_channel = (uint8_t) 1;
     str2ba( str_addr, &addr.rc_bdaddr );
-
-
+    
     // connect to server
     int status = connect(con_sock, (struct sockaddr *)&addr, sizeof(addr));
 

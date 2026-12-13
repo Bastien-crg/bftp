@@ -39,7 +39,7 @@ int server() {
     // allocate socket
     s = socket(AF_BLUETOOTH, SOCK_RAW, BTPROTO_HCI);
     
-    cmd_scan(s,0,"piscan");
+    cmd_scan(s,0,"iscan");
     printf("Device discovarable\n");
 
     s = socket(AF_BLUETOOTH, SOCK_STREAM, BTPROTO_RFCOMM);
@@ -50,13 +50,13 @@ int server() {
     loc_addr.rc_bdaddr = *BDADDR_ANY;
     loc_addr.rc_channel = (uint8_t) 1;
     bind(s, (struct sockaddr *)&loc_addr, sizeof(loc_addr));
-
+    printf("binded\n");
     // put socket into listening mode
     listen(s, 1);
-
+    printf("accept connection\n");
     // accept one connection
     client = accept(s, (struct sockaddr *)&rem_addr, &opt);
-
+    printf("connection accepted\n");
     ba2str( &rem_addr.rc_bdaddr, buf );
     fprintf(stderr, "accepted connection from %s\n", buf);
     memset(buf, 0, sizeof(buf));

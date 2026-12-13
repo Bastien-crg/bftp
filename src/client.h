@@ -5,6 +5,6 @@
 #ifndef BFTP_CLIENT_H
 #define BFTP_CLIENT_H
 
-int client();
+int client(const char * file_path);
 
 #endif //BFTP_CLIENT_H
