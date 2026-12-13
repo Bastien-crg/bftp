@@ -10,11 +10,13 @@ int main(int argc, char **argv)
     int opt;
     bool send_flag = false;
     char *file_path = NULL;
+    char *target_dev = NULL;
 
     struct option long_options[] = {
         {"help", no_argument, 0, 'h'},
         {"file", required_argument, 0, 'f'},
         {"send", no_argument, 0, 's'},
+        {"target", required_argument, 0, 't'},
         {"receive", no_argument, 0, 'r'},
         {0, 0, 0, 0}
     };
@@ -26,11 +28,15 @@ int main(int argc, char **argv)
                 break;
 
             case 'h':
-                printf("Usage: %s [-h | --help] [-f fichier | --file=file_path] [-s | --send] [-r | --receive]\n", argv[0]);
+                printf("Usage: %s [-h | --help] [-f /file/path | --file=/file/path] [-s | --send] [-r | --receive] [-f target_device | --file=target_device]\n", argv[0]);
                 return 0;
 
             case 'f':
                 file_path = optarg;
+                break;
+
+            case 't':
+                target_dev = optarg;
                 break;
 
             case 's':
@@ -50,14 +56,13 @@ int main(int argc, char **argv)
     }
 
 
-
     if (send_flag) {
         if (!file_path) {
             perror("No file path\n");
             return 1;
         }
         printf("Send mode\n");
-        client(file_path);
+        client(file_path, target_dev);
     } else {
         printf("Receive mode\n");
         server();
